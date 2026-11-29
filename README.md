@@ -4,8 +4,8 @@ React starter kits for [Mosaic for Laravel](https://github.com/Zomt3c/mosaic-lar
 
 | Kit | What it is | Based on | Laravel commit |
 |---|---|---|---|
-| `react-starter-kit` | Login, dashboard and settings | [laravel/react-starter-kit](https://github.com/laravel/react-starter-kit) | `360a762` |
-| `react-starter-kit-blank` | No login, only a welcome page | [laravel/blank-react-starter-kit](https://github.com/laravel/blank-react-starter-kit) | `804562b` |
+| `react-starter-kit` | Login, dashboard and settings | [laravel/react-starter-kit](https://github.com/laravel/react-starter-kit) | `360a762f27bee98798557de16e1c1e78eed61116` |
+| `react-starter-kit-blank` | No login, only a welcome page | [laravel/blank-react-starter-kit](https://github.com/laravel/blank-react-starter-kit) | `804562bb06cbfa68f459e4916ab81ad4fbf0a835` |
 
 ## Thanks
 
