@@ -51,11 +51,6 @@
       "matchPackageNames": ["ghcr.io/renovatebot/renovate"],
       "pinDigests": false,
       "addLabels": ["review"]
-    },
-    {
-      "description": "PostgreSQL stays on 17, the version of a Mosaic project. Lift it together with Mosaic, by hand.",
-      "matchPackageNames": ["postgres"],
-      "allowedVersions": "<18"
     }
   ]
 }
