@@ -78,7 +78,7 @@ export default function Welcome() {
                                 className="size-28 lg:size-32"
                             />
                             <div>
-                                <p className="text-2xl font-semibold tracking-tight lg:text-3xl">
+                                <p className="text-2xl font-semibold tracking-tight lg:text-3xl dark:text-[#EDEDEC]">
                                     {t('Mosaic for Laravel + React')}
                                 </p>
                                 <p className="mt-1 text-[#58574f] dark:text-[#b5b4ae]">
