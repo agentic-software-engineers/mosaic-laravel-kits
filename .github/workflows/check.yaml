@@ -62,9 +62,6 @@ jobs:
 
       - name: PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
-        env:
-          # Composer downloads its packages from GitHub, which limits requests without a token
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           php-version: "8.5"
           # The extensions of Mosaic's development image
