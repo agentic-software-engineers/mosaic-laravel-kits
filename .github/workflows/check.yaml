@@ -1,0 +1,109 @@
+name: Check kits
+
+# Runs the checks a kit defines for itself, composer ci:check: format, lint, TypeScript, Pint,
+# Larastan and all tests, the browser tests included. Each kit is checked as it lies in the
+# repository, with the versions Mosaic gives a project: PHP, Node, PostgreSQL and Playwright.
+# A project is created from one kit folder, so none of this reaches a project.
+#
+# Pull requests cover the bot branches, so push only needs the direct commits on main.
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    # One job per kit, so a pull request names which kit failed without opening the run
+    name: ${{ matrix.kit }}
+    runs-on: ubuntu-latest
+    strategy:
+      # A failure in one kit says nothing about the other, so both always finish
+      fail-fast: false
+      matrix:
+        kit:
+          - react-starter-kit
+          - react-starter-kit-blank
+
+    # Fail a step when any command in a pipe fails, not only the last one
+    defaults:
+      run:
+        shell: bash -eo pipefail {0}
+        working-directory: ${{ matrix.kit }}
+
+    env:
+      # The version of Playwright in Mosaic's development image, which a project is pinned to
+      PLAYWRIGHT_VERSION: 1.65.1
+
+    services:
+      # The database of a Mosaic project. The tests use laravel_testing, created below.
+      postgres:
+        image: postgres:17.12@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
+        env:
+          POSTGRES_DB: laravel
+          POSTGRES_USER: laravel
+          POSTGRES_PASSWORD: secret
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U laravel -d laravel"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Checkout
+        # Pinned to a commit: a tag can be moved, a commit cannot.
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Leave no token in .git/config for a later step to use
+          persist-credentials: false
+
+      - name: PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: "8.5"
+          # The extensions of Mosaic's development image
+          extensions: pdo_pgsql, zip, intl, pcntl, bcmath, sockets, gd
+          coverage: none
+
+      - name: Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.23.0
+
+      - name: Test database
+        env:
+          PGPASSWORD: secret
+        run: psql --host 127.0.0.1 --username laravel --dbname laravel --command 'CREATE DATABASE laravel_testing'
+
+      - name: Composer packages
+        run: composer install --no-interaction --no-progress
+
+      # A kit ships with SQLite in .env.example, a project gets PostgreSQL when it is created
+      - name: Settings
+        run: |
+          cp .env.example .env
+          sed -i 's/^DB_CONNECTION=.*/DB_CONNECTION=pgsql/' .env
+          printf '%s\n' DB_HOST=127.0.0.1 DB_PORT=5432 DB_DATABASE=laravel DB_USERNAME=laravel DB_PASSWORD=secret >> .env
+          php artisan key:generate
+
+      - name: npm packages
+        run: npm install --no-audit --no-fund
+
+      # A kit does not carry Playwright: Mosaic adds it to a project in the version of its image.
+      # Not saved, so the kit's package.json stays as it is.
+      - name: Chromium
+        run: |
+          npm install --no-save --no-audit --no-fund "playwright@${PLAYWRIGHT_VERSION}"
+          npx playwright install --with-deps --only-shell chromium
+
+      # The tests render pages, which need the built JavaScript and CSS
+      - name: Build
+        run: npm run build
+
+      - name: Checks
+        run: composer ci:check
