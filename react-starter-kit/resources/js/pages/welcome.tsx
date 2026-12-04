@@ -71,13 +71,21 @@ export default function Welcome() {
                 </header>
                 <div className="flex w-full items-center justify-center opacity-100 transition-opacity duration-750 lg:grow starting:opacity-0">
                     <main className="flex w-full max-w-[335px] flex-col items-center gap-8 text-center lg:max-w-2xl">
-                        <img
-                            src="/images/mosaic-banner.png"
-                            alt={t(
-                                'Mosaic for Laravel + React. Spec it. Test it. Ship it.',
-                            )}
-                            className="w-full max-w-xl"
-                        />
+                        <div className="flex flex-col items-center gap-4">
+                            <img
+                                src="/images/mosaic-mark.svg"
+                                alt=""
+                                className="size-28 lg:size-32"
+                            />
+                            <div>
+                                <p className="text-2xl font-semibold tracking-tight lg:text-3xl dark:text-[#EDEDEC]">
+                                    {t('Mosaic for Laravel + React')}
+                                </p>
+                                <p className="mt-1 text-[#58574f] dark:text-[#b5b4ae]">
+                                    {t('Spec it. Test it. Ship it.')}
+                                </p>
+                            </div>
+                        </div>
                         <div className="w-full rounded-lg bg-white p-6 text-sm leading-6 shadow-[inset_0px_0px_0px_1px_rgba(26,26,0,0.16)] lg:p-10 dark:bg-[#161615] dark:text-[#EDEDEC] dark:shadow-[inset_0px_0px_0px_1px_#fffaed2d]">
                             <h1 className="mb-2 text-base font-medium">
                                 {t('Your app starts here')}
