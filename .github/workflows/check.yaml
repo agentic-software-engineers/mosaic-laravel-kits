@@ -1,8 +1,10 @@
 name: Check kits
 
-# Runs the checks a kit defines for itself, composer ci:check: format, lint, TypeScript, Pint,
-# Larastan and all tests, the browser tests included. Each kit is checked as it lies in the
-# repository, with the versions Mosaic gives a project: PHP, Node, PostgreSQL and Playwright.
+# Runs the checks a kit defines for itself in composer ci:check, one step each: format and lint,
+# TypeScript, Pint, Larastan and the tests. Each kit is checked as it lies in the repository.
+#
+# Without the browser tests: they need Playwright in exactly the version of Mosaic's development
+# image, and that version has one place, the image. They run when Mosaic creates a project.
 # A project is created from one kit folder, so none of this reaches a project.
 #
 # Pull requests cover the bot branches, so push only needs the direct commits on main.
@@ -33,10 +35,6 @@ jobs:
       run:
         shell: bash -eo pipefail {0}
         working-directory: ${{ matrix.kit }}
-
-    env:
-      # The version of Playwright in Mosaic's development image, which a project is pinned to
-      PLAYWRIGHT_VERSION: 1.65.1
 
     services:
       # The database of a Mosaic project. The tests use laravel_testing, created below.
@@ -94,16 +92,21 @@ jobs:
       - name: npm packages
         run: npm install --no-audit --no-fund
 
-      # A kit does not carry Playwright: Mosaic adds it to a project in the version of its image.
-      # Not saved, so the kit's package.json stays as it is.
-      - name: Chromium
-        run: |
-          npm install --no-save --no-audit --no-fund "playwright@${PLAYWRIGHT_VERSION}"
-          npx playwright install --with-deps --only-shell chromium
-
       # The tests render pages, which need the built JavaScript and CSS
       - name: Build
         run: npm run build
 
-      - name: Checks
-        run: composer ci:check
+      - name: Format and lint
+        run: npm run check
+
+      - name: TypeScript
+        run: npm run types:check
+
+      - name: Pint
+        run: composer lint:check
+
+      - name: Larastan
+        run: composer types:check
+
+      - name: Tests
+        run: php artisan test --exclude-testsuite=Browser

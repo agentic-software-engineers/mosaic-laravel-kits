@@ -28,14 +28,6 @@
       "matchStrings": ["node-version: (?<currentValue>\\S+)"],
       "depNameTemplate": "node",
       "datasourceTemplate": "node-version"
-    },
-    {
-      "description": "Playwright, which the check of the kits installs in the version of Mosaic's development image.",
-      "customType": "regex",
-      "managerFilePatterns": ["/^\\.github/workflows/check\\.yaml$/"],
-      "matchStrings": ["PLAYWRIGHT_VERSION: (?<currentValue>\\S+)"],
-      "depNameTemplate": "playwright",
-      "datasourceTemplate": "npm"
     }
   ],
   "packageRules": [
