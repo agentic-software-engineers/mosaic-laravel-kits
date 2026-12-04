@@ -1,0 +1,69 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "abandonments:recommended", ":configMigration", "helpers:pinGitHubActionDigestsToSemver"],
+  "labels": ["dependencies"],
+  "semanticCommits": "enabled",
+  "semanticCommitType": "ci",
+  "semanticCommitScope": "deps",
+  "separateMinorPatch": true,
+  "pinDigests": true,
+  "prConcurrentLimit": 0,
+  "prHourlyLimit": 0,
+  "minimumReleaseAge": "3 days",
+  "minimumReleaseAgeBehaviour": "timestamp-optional",
+  "includePaths": [".github/**"],
+  "ignorePaths": ["react-starter-kit/**", "react-starter-kit-blank/**"],
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["on monday"]
+  },
+  "vulnerabilityAlerts": {
+    "addLabels": ["security"]
+  },
+  "customManagers": [
+    {
+      "description": "Node, pinned in the workflows that run Node tools.",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/.+\\.yaml$/"],
+      "matchStrings": ["node-version: (?<currentValue>\\S+)"],
+      "depNameTemplate": "node",
+      "datasourceTemplate": "node-version"
+    },
+    {
+      "description": "Playwright, which the check of the kits installs in the version of Mosaic's development image.",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/check\\.yaml$/"],
+      "matchStrings": ["PLAYWRIGHT_VERSION: (?<currentValue>\\S+)"],
+      "depNameTemplate": "playwright",
+      "datasourceTemplate": "npm"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Bundle the digest refreshes, which carry no version to review.",
+      "matchUpdateTypes": ["pin", "pinDigest", "digest"],
+      "groupName": "workflow digests"
+    },
+    {
+      "description": "A minor is compatible by the rules, but can still change behaviour.",
+      "matchUpdateTypes": ["minor"],
+      "addLabels": ["review"]
+    },
+    {
+      "description": "Major updates need a deliberate review.",
+      "matchUpdateTypes": ["major"],
+      "addLabels": ["breaking"]
+    },
+    {
+      "description": "Renovate updates itself through the renovate-version line, which the github-actions manager reads as an image but which takes no digest.",
+      "matchPackageNames": ["ghcr.io/renovatebot/renovate"],
+      "pinDigests": false,
+      "addLabels": ["review"]
+    },
+    {
+      "description": "PostgreSQL stays on 17, the version of a Mosaic project. Lift it together with Mosaic, by hand.",
+      "matchPackageNames": ["postgres"],
+      "allowedVersions": "<18"
+    }
+  ]
+}
